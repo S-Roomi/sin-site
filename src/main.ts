@@ -56,10 +56,10 @@ const projects = [
   {
     number: '05',
     type: 'Developer CLI',
-    title: 'devmem',
+    title: 'squirrel',
     description: 'A local-first command-line memory that records your terminal history into SQLite and makes it searchable.',
     color: 'sky',
-    url: 'https://github.com/S-Roomi/devmem',
+    url: 'https://github.com/S-Roomi/squirrel',
   },
   {
     number: '06',
