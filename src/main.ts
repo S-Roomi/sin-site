@@ -106,6 +106,10 @@ app.innerHTML = `
       <a href="#about" data-section="about">About</a>
       <a href="#contact" data-section="contact">Contact</a>
     </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+      <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3a8.5 8.5 0 1 0 11.3 11.3Z"/></svg>
+      <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg>
+    </button>
   </header>
 
   <main>
@@ -115,7 +119,7 @@ app.innerHTML = `
         <p class="intro">${profile.role}. I build software that makes everyday life a little easier.</p>
         <div class="hero-actions">
           <a class="button" href="#work">See my work <span aria-hidden="true">${'\u2193'}</span></a>
-          <a class="text-link" href="mailto:${profile.email}">Let's talk <span aria-hidden="true" style="color: #183131">${'\u2197'}</span></a>
+          <a class="text-link" href="mailto:${profile.email}">Let's talk <span aria-hidden="true">${'\u2197'}</span></a>
         </div>
       </div>
     </section>
@@ -197,6 +201,45 @@ app.innerHTML = `
 
   <footer><p>© ${new Date().getFullYear()} ${profile.name}</p><div><a href="${profile.linkedin}" target="_blank" rel="noreferrer">LinkedIn</a><a href="${profile.github}" target="_blank" rel="noreferrer">GitHub</a></div></footer>
 `;
+
+type Theme = 'light' | 'dark';
+
+const themeToggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function readStoredTheme(): Theme | null {
+  try {
+    const stored = localStorage.getItem('theme');
+    return stored === 'dark' || stored === 'light' ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
+  if (!themeToggle) return;
+  const isDark = theme === 'dark';
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+}
+
+applyTheme(readStoredTheme() ?? (colorSchemeQuery.matches ? 'dark' : 'light'));
+
+themeToggle?.addEventListener('click', () => {
+  const next: Theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try {
+    localStorage.setItem('theme', next);
+  } catch {
+    // Storage can be unavailable (private mode); the toggle still works for this visit.
+  }
+});
+
+// Follow the OS setting until the visitor picks a theme themselves.
+colorSchemeQuery.addEventListener('change', (event) => {
+  if (readStoredTheme() === null) applyTheme(event.matches ? 'dark' : 'light');
+});
 
 const foundCanvas = document.querySelector<HTMLCanvasElement>('.sand');
 if (!foundCanvas) throw new Error('Sand canvas was not found.');
